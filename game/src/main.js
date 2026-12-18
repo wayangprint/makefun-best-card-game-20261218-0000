@@ -287,13 +287,23 @@ stageEl.addEventListener('click', (ev) => {
   }
 });
 
+// Fullscreen toggle (F): the duel board reads best edge-to-edge, and the
+// hosted copy on makefun.gg is framed, so ask the document element — never
+// assume the frame grants it; a refused request just leaves the page as-is.
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else document.documentElement.requestFullscreen().catch(() => {});
+}
+
 addEventListener('keydown', (ev) => {
   if (app.screen === 'battle') {
     if (ev.key >= '1' && ev.key <= '9') clickHand(Number(ev.key) - 1);
     else if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); doEndTurn(); }
     else if (ev.key === 'Escape') { clearSelection(); render(); }
     else if (ev.key.toLowerCase() === 'm') { app.muted = sfx.toggleMute(); render(); }
+    else if (ev.key.toLowerCase() === 'f') toggleFullscreen();
   } else if (ev.key === 'Enter' && app.screen === 'title') newRun('campaign');
+  else if (ev.key.toLowerCase() === 'f') toggleFullscreen();
 });
 
 // ---- deterministic screenshot staging (?shot=battle|title|win|loss) ----
